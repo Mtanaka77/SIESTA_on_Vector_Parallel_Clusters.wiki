@@ -1,9 +1,7 @@
 [Vector-parallel Siesta 4.1b ](https://giphub.com/Mtanaka77/SIESTA_on_PC/)
 
 Annual Report of Siesta.pdf at ~/Mtanaka77/SIESTA_on_PC/
-
 Parallel version
-
 Vector-Parallel version
 
 ## Ab-initio SIESTA-4.1b Molecular Dynamics on your PC ##

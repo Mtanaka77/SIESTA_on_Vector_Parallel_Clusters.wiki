@@ -15,7 +15,7 @@ The zipped files of mpi-4.0.2, scalapack-2.2.0, and OpenBLAS-0.3.21 (now in 2022
 
 After the installation, one should test which choice of MPI or OMP is most efficient in the gfortran run. It is very important that generic gfortran compiler must be used throughout the configure and make steps. The PGI fortran does not compile the SIESTA code; moreover, the PGI fortran points to a special compiler in general !
 
-Points of Vector-Parallel Code
+### Points of Vector-Parallel Code ###
 
 First, we download the SIESTA-4.1b code by internet. On our Linux, we do 'tar -xfzv siesta-4.1-b4.tar.gz'. Under the NEC's compiler, we invoke the 'module load intel-lx', and do 'sh ../Src/obj_setup.sh' for SIESTA Obj directory. The siesta-4.1b's MPICH+OMP script should be,
 

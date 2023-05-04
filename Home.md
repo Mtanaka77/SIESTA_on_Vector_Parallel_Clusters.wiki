@@ -19,81 +19,79 @@ After the installation, one should test which choice of MPI or OMP is most effic
 
 First, we download the SIESTA-4.1b code by internet. On our Linux, we do 'tar -xfzv siesta-4.1-b4.tar.gz'. Under the NEC's compiler, we invoke the 'module load intel-lx', and do 'sh ../Src/obj_setup.sh' for SIESTA Obj directory. The siesta-4.1b's MPICH+OMP script should be,
 
-    CC= mpiicc -O2 -qopenmp
+    >CC= mpiicc -O2 -qopenmp
 
-    FPP= $(FC) -E -P -x c
+    >FPP= $(FC) -E -P -x c
 
-    FC= mpiifort
+    >FC= mpiifort
 
-    MPI_INTERFACE = libmpi_f90.a
+    >MPI_INTERFACE = libmpi_f90.a
 
-    MPI_INCLUDE = .
+    >MPI_INCLUDE = .
 
-    FC_SERIAL= ifort
+    >FC_SERIAL= ifort
 
-    FFLAGS = -O2 -fPIC -qopenmp
+    >FFLAGS = -O2 -fPIC -qopenmp
 
-    LIBS = -L${MKLROOT}/lib/intel64 -lmkl_scalapack_lp64 -lmkl_intel_lp64 -lmkl_sequential -lmkl_core -lmkl_blacs_intelmpi_lp64 -mkl -qopenmp -lpthread -lm -ldl
+    >LIBS = -L${MKLROOT}/lib/intel64 -lmkl_scalapack_lp64 -lmkl_intel_lp64 -lmkl_sequential -lmkl_core -lmkl_blacs_intelmpi_lp64 -mkl -qopenmp -lpthread -lm -ldl
 
 Then, we proceed to the 'make' step. For NEC's own compiler problems, we must add additional terms. For the six files including "iokp.f", "m_mixing.F90", "m_ts_contour_neq.f90", "m_ts_electype.F90", "m_ts_weight.F90" and " ofc.f90", we change the correct statement as 'e12.6' by 'e13.6'. Next point is that we must omit the $OMP lines of "inal_H_f_stress.F" as:
 
-    !!$OMP parallel default(shared)
+    >!!$OMP parallel default(shared)
 
-    !!$OMP workshare
+    >!!$OMP workshare
 
-    H_tmp = 0.0_dp
+    >H_tmp = 0.0_dp
 
-    !!$OMP end workshare nowait
+    >!!$OMP end workshare nowait
 
-    !!$OMP single
+    >!!$OMP single
 
-    ! Initialize forces and stress ...................
+    >! Initialize forces and stress ...................
 
-    nullify(fal)
+    >nullify(fal)
 
-    call re_alloc( fal, 1, 3, 1, na_u, 'fal', 'final_H_f_stress' )
+    >call re_alloc( fal, 1, 3, 1, na_u, 'fal', 'final_H_f_stress' )
 
-    !!$OMP end single
+    >!!$OMP end single
 
-    !!$OMP workshare
+    >!!$OMP workshare
 
-    fa(1:3,1:na_u) = 0.0_dp
+    >fa(1:3,1:na_u) = 0.0_dp
 
-    fal(1:3,1:na_u) = 0.0_dp
+    >fal(1:3,1:na_u) = 0.0_dp
 
-    stress(1:3,1:3) = 0.0_dp
+    >stress(1:3,1:3) = 0.0_dp
 
-    stressl(1:3,1:3) = 0.0_dp
+    >stressl(1:3,1:3) = 0.0_dp
 
-    !!$OMP end workshare nowait
+    >!!$OMP end workshare nowait
 
-    !!$OMP end parallel
+    >!!$OMP end parallel
 
 The vector lines must be changed as "novector" in the "old_atmfuncs.f" file:
 
-    !NEC$ novector
+    >!NEC$ novector
 
-    do 5 izeta=1,nzetasave(l,nsm,is)
+    >do 5 izeta=1,nzetasave(l,nsm,is)
 
-    norb=norb+(2*l+1)
+    >norb=norb+(2*l+1)
 
-    indx=indx+1
+    >indx=indx+1
 
-    if(norb.ge.io) goto 30
+    >if(norb.ge.io) goto 30
 
-    5 continue
+    >5 continue
 
 They are the lines at 426, 436, 492, 502, 523, 570, 580, 605, 666, 712, 724 and 756 of "old_atmfuncs.f" file. The file "normalize_dm.F90" undergoes an error, thus we just skips as '! call die(msg)' at the line 95. We compile the rest of the code.
 
 Finally for execution, we must write:
 
-    #PBS -v NQSV_MPI_VER= 2020update0
+    >#PBS -v NQSV_MPI_VER= 2020update0
 
-    #PBS -v OMP_NUM_THREADS=4
+    >#PBS -v OMP_NUM_THREADS=4
 
-    module load intel-lx/$NQSV_MPI_VER
-
-
+    >module load intel-lx/$NQSV_MPI_VER
 
 ### Execution Scripts ###
 

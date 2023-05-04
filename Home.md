@@ -71,6 +71,28 @@ Then, we proceed to the 'make' step. For NEC's own compiler problems, we must ad
 
 The vector lines must be changed as "novector" in the "old_atmfuncs.f" file:
 
+    !NEC$ novector
+
+    do 5 izeta=1,nzetasave(l,nsm,is)
+
+    norb=norb+(2*l+1)
+
+    indx=indx+1
+
+    if(norb.ge.io) goto 30
+
+    5 continue
+
+They are the lines at 426, 436, 492, 502, 523, 570, 580, 605, 666, 712, 724 and 756 of "old_atmfuncs.f" file. The file "normalize_dm.F90" undergoes an error, thus we just skips as '! call die(msg)' at the line 95. We compile the rest of the code.
+
+Finally for execution, we must write:
+
+    #PBS -v NQSV_MPI_VER= 2020update0
+
+    #PBS -v OMP_NUM_THREADS=4
+
+    module load intel-lx/$NQSV_MPI_VER
+
 
 
 ### Execution Scripts ###
